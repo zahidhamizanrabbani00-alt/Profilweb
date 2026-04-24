@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syifa Aqilla Husniyyah | Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Figtree', sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+        }
+        .spotify-gradient {
+            background: linear-gradient(to bottom, #282828 0%, #121212 100%);
+        }
+        .sidebar {
+            background-color: #000;
+            width: 300px;
+        }
+        .main-view {
+            flex: 1;
+            overflow-y: auto;
+            /* Diubah menjadi 100vh karena player bar dihapus */
+            height: 100vh;
+            scrollbar-width: thin;
+            scrollbar-color: #555 transparent;
+            scroll-behavior: smooth;
+        }
+        .main-view::-webkit-scrollbar {
+            width: 8px;
+        }
+        .main-view::-webkit-scrollbar-thumb {
+            background: #555;
+        }
+        .card-hover:hover {
+            background-color: #282828;
+            transition: 0.3s;
+        }
+        .play-btn {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+        }
+        .card-hover:hover .play-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Style Search */
+        #search-results-container {
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 60;
+        }
+        .search-item:hover {
+            background-color: #282828;
+        }
+        .highlight-search {
+            animation: highlight-pulse 2s ease-in-out;
+        }
+        @keyframes highlight-pulse {
+            0% { outline: 2px solid transparent; background-color: transparent; }
+            50% { outline: 2px solid #1DB954; background-color: rgba(29, 185, 84, 0.2); }
+            100% { outline: 2px solid transparent; background-color: transparent; }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- SIDEBAR -->
+        <aside class="sidebar p-6 flex flex-col gap-6 hidden md:flex">
+            <div class="flex flex-col gap-4">
+                <div onclick="showPage('home')" class="flex items-center gap-4 text-gray-400 hover:text-white cursor-pointer transition font-bold">
+                    <i class="fa-solid fa-house text-xl"></i>
+                    <span>Home</span>
+                </div>
+                
+                <!-- SEARCH INPUT SECTION -->
+                <div class="relative group">
+                    <div class="flex items-center gap-4 text-gray-400 group-focus-within:text-white transition font-bold bg-[#121212] rounded-full px-4 py-2 border border-transparent focus-within:border-gray-500">
+                        <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                        <input type="text" id="global-search" placeholder="Cari..." class="bg-transparent border-none outline-none text-sm w-full placeholder-gray-500 text-white" oninput="handleSearch(this.value)">
+                    </div>
+                    <!-- Search Results Dropdown -->
+                    <div id="search-results-container" class="absolute left-0 right-0 mt-2 bg-[#181818] rounded-md shadow-2xl hidden flex flex-col p-2">
+                        <!-- Results will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 flex flex-col gap-4 mt-4 overflow-hidden">
+                <div class="flex items-center justify-between text-gray-400">
+                    <div class="flex items-center gap-2 hover:text-white cursor-pointer">
+                        <i class="fa-solid fa-book-bookmark text-xl"></i>
+                        <span class="font-bold">Your Library</span>
+                    </div>
+                    <i class="fa-solid fa-plus hover:text-white cursor-pointer"></i>
+                </div>
+                
+                <!-- PLAYLISTS / HOBBIES -->
+                <div class="flex flex-col gap-3 mt-2 overflow-y-auto">
+                    <p class="text-xs text-gray-500 uppercase tracking-widest font-bold">Playlists</p>
+                    <div onclick="showPage('makeup')" class="text-gray-400 hover:text-white cursor-pointer truncate">Makeup Enthusiast</div>
+                    <div onclick="showPage('reading')" class="text-gray-400 hover:text-white cursor-pointer truncate">Bibliofilia (Reading)</div>
+                    <div onclick="showPage('gaming')" class="text-gray-400 hover:text-white cursor-pointer truncate">Gaming Journal</div>
+                    <div onclick="showPage('music')" class="text-gray-400 hover:text-white cursor-pointer truncate">The Daily Mix (Music)</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main id="main-content" class="main-view spotify-gradient relative">
+            
+            <!-- HOME PAGE -->
+            <section id="page-home" class="p-8">
+                <header class="flex flex-col-reverse md:flex-row items-center justify-between gap-8 mt-10 mb-12" id="search-target-syifa">
+                    <div class="text-center md:text-left">
+                        <h4 class="uppercase text-xs font-bold tracking-widest mb-2">Student</h4>
+                        <h1 class="text-5xl md:text-8xl font-black mb-4">Syifa Aqilla Husniyyah</h1>
+                        <p class="text-xl text-gray-300">Pelajar SMKN 1 BANGKINANG</p>
+                    </div>
+                    <div class="w-64 h-74 bg-gray-800 rounded-lg overflow-hidden shadow-2xl border-6 border-[#1DB954]">
+                        <img src="https://i.ibb.co.com/b5GSrBWp/img-syifa.jpg" alt="Foto Syifa" class="w-full h-full object-cover opacity-80">
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                    <div class="bg-[#181818] p-8 rounded-xl">
+                        <h2 class="text-2xl font-bold mb-4">About Me</h2>
+                        <p class="text-gray-400 leading-relaxed text-lg">
+                            Halo nama saya syifa aqilla h.s, saya seorang pelajar dari Smk Negeri 1 Bangkinang. 
+                            Saya mungkin memiliki banyak hobi seperti Membaca novel, Menggambar, Make up, Mendengar musik, Dan bermain game. 
+                            Bagi saya, setiap hobi adalah cara untuk mengekspresikan diri dan terus belajar hal baru setiap harinya.
+                        </p>
+                    </div>
+                    <div class="bg-[#181818] p-8 rounded-xl flex flex-col justify-center">
+                        <h2 class="text-2xl font-bold mb-4">Contact Me</h2>
+                        <div class="flex flex-col gap-4">
+                            <a href="https://instagram.com/k1eyolv" target="_blank" class="flex items-center gap-3 text-gray-300 hover:text-[#1DB954] transition">
+                                <i class="fa-brands fa-instagram text-2xl"></i>
+                                <span>@k1eyolv</span>
+                            </a>
+                            <a href="mailto:kyieeheylon@gmail.com" class="flex items-center gap-3 text-gray-300 hover:text-[#1DB954] transition">
+                                <i class="fa-solid fa-envelope text-2xl"></i>
+                                <span>kyieeheylon@gmail.com</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div onclick="showPage('music')" class="bg-[#181818] p-4 rounded-lg card-hover cursor-pointer relative group">
+                        <div class="aspect-square bg-gradient-to-br from-purple-700 to-blue-900 mb-4 rounded-md shadow-lg flex items-center justify-center overflow-hidden">
+                            <i class="fa-solid fa-music text-6xl opacity-20"></i>
+                            <div class="absolute inset-0 flex items-center justify-center play-btn">
+                                <div class="bg-[#1DB954] w-12 h-12 rounded-full flex items-center justify-center text-black pl-1">
+                                    <i class="fa-solid fa-play"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <h3 class="font-bold mb-1">The Daily Mix</h3>
+                        <p class="text-xs text-gray-400">Musik favorit dan kurasi harian.</p>
+                    </div>
+                    <div onclick="showPage('makeup')" class="bg-[#181818] p-4 rounded-lg card-hover cursor-pointer relative">
+                        <div class="aspect-square bg-gradient-to-br from-pink-500 to-rose-700 mb-4 rounded-md shadow-lg flex items-center justify-center overflow-hidden">
+                            <i class="fa-solid fa-wand-sparkles text-6xl opacity-20"></i>
+                        </div>
+                        <h3 class="font-bold mb-1">Makeup Canvas</h3>
+                        <p class="text-xs text-gray-400">Eksplorasi seni wajah dan produk.</p>
+                    </div>
+                    <div onclick="showPage('reading')" class="bg-[#181818] p-4 rounded-lg card-hover cursor-pointer relative">
+                        <div class="aspect-square bg-gradient-to-br from-amber-700 to-orange-900 mb-4 rounded-md shadow-lg flex items-center justify-center overflow-hidden">
+                            <i class="fa-solid fa-book text-6xl opacity-20"></i>
+                        </div>
+                        <h3 class="font-bold mb-1">Bibliofilia</h3>
+                        <p class="text-xs text-gray-400">Sastra klasik dan jendela dunia.</p>
+                    </div>
+                    <div onclick="showPage('gaming')" class="bg-[#181818] p-4 rounded-lg card-hover cursor-pointer relative">
+                        <div class="aspect-square bg-gradient-to-br from-blue-600 to-cyan-800 mb-4 rounded-md shadow-lg flex items-center justify-center overflow-hidden">
+                            <i class="fa-solid fa-gamepad text-6xl opacity-20"></i>
+                        </div>
+                        <h3 class="font-bold mb-1">Gaming</h3>
+                        <p class="text-xs text-gray-400">Dunia virtual dan strategi.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MUSIC PAGE -->
+            <section id="page-music" class="p-8 hidden">
+                <div class="flex items-end gap-6 mb-8">
+                    <div class="w-52 h-52 shadow-2xl bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center">
+                        <i class="fa-solid fa-compact-disc text-8xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold uppercase">Playlist</p>
+                        <h1 class="text-6xl font-black my-2">The Daily Mix</h1>
+                        <p class="text-gray-400">"Musik adalah kurasi perasaan yang diputar secara acak untuk mengisi ruang-ruang kosong dalam pikiran."</p>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <h2 class="text-2xl font-bold mb-6">Top Artists</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                        <div class="bg-[#181818] p-4 rounded-lg card-hover cursor-pointer text-center" id="search-target-beabadoobee">
+                            <img src="https://i.ibb.co.com/F41YRT5q/baebadoobee.jpg" class="w-full aspect-square rounded-full mb-4 object-cover" onerror="this.src='https://via.placeholder.com/150'">
+                            <h3 class="font-bold">beabadoobee</h3>
+                            <p class="text-xs text-gray-400">Artist</p>
+                        </div>
+                        <div class="bg-[#181818] p-4 rounded-lg card-hover cursor-pointer text-center" id="search-target-chappell">
+                            <img src="https://i.ibb.co.com/N2fXts9P/cr.jpg" class="w-full aspect-square rounded-full mb-4 object-cover" onerror="this.src='https://via.placeholder.com/150'">
+                            <h3 class="font-bold">Chappell Roan</h3>
+                            <p class="text-xs text-gray-400">Artist</p>
+                        </div>
+                        <div class="bg-[#181818] p-4 rounded-lg card-hover cursor-pointer text-center" id="search-target-lana">
+                            <img src="https://i.ibb.co.com/60FRrWXg/ldr-jpg.jpg" class="w-full aspect-square rounded-full mb-4 object-cover" onerror="this.src='https://via.placeholder.com/150'">
+                            <h3 class="font-bold">Lana Del Rey</h3>
+                            <p class="text-xs text-gray-400">Artist</p>
+                        </div>
+                        <div class="bg-[#181818] p-4 rounded-lg card-hover cursor-pointer text-center" id="search-target-tvgirl">
+                            <img src="https://i.ibb.co.com/whK0HtQd/tv-girl.jpg" class="w-full aspect-square rounded-full mb-4 object-cover" onerror="this.src='https://via.placeholder.com/150'">
+                            <h3 class="font-bold">TV Girl</h3>
+                            <p class="text-xs text-gray-400">Artist</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-6">Top Tracks</h2>
+                    <div class="flex flex-col">
+                        <div class="flex items-center border-b border-gray-800 py-2 px-4 text-gray-400 text-sm mb-4">
+                            <span class="w-8">#</span>
+                            <span class="flex-1">Judul</span>
+                            <span class="w-1/3">Makna</span>
+                        </div>
+                        
+                        <div onclick="playTrack('429NtPmr12aypzFH3FkN9l', 'Coffee', 'beabadoobee')" id="search-target-coffee" class="flex items-center hover:bg-white hover:bg-opacity-10 py-3 px-4 rounded-md cursor-pointer group">
+                            <span class="w-8 text-gray-400 group-hover:text-white">1</span>
+                            <div class="flex-1">
+                                <p class="text-white font-medium">Coffee</p>
+                                <p class="text-xs text-gray-400 group-hover:text-white">beabadoobee</p>
+                            </div>
+                            <span class="w-1/3 text-xs text-gray-400">Eksplorasi rasa nyaman dalam kesederhanaan.</span>
+                        </div>
+
+                        <div onclick="playTrack('0WbMK4wrZ1wFSty9F7FCgu', 'Good Luck, Babe!', 'Chappell Roan')" id="search-target-goodluck" class="flex items-center hover:bg-white hover:bg-opacity-10 py-3 px-4 rounded-md cursor-pointer group">
+                            <span class="w-8 text-gray-400 group-hover:text-white">2</span>
+                            <div class="flex-1">
+                                <p class="text-white font-medium">Good Luck, Babe!</p>
+                                <p class="text-xs text-gray-400 group-hover:text-white">Chappell Roan</p>
+                            </div>
+                            <span class="w-1/3 text-xs text-gray-400">Narasi jujur tentang penyangkalan perasaan.</span>
+                        </div>
+
+                        <div onclick="playTrack('5Y6nVaayzitvsD5F7nr3DV', 'West Coast', 'Lana Del Rey')" id="search-target-westcoast" class="flex items-center hover:bg-white hover:bg-opacity-10 py-3 px-4 rounded-md cursor-pointer group">
+                            <span class="w-8 text-gray-400 group-hover:text-white">3</span>
+                            <div class="flex-1">
+                                <p class="text-white font-medium">West Coast</p>
+                                <p class="text-xs text-gray-400 group-hover:text-white">Lana Del Rey</p>
+                            </div>
+                            <span class="w-1/3 text-xs text-gray-400">Ambisi serta cinta di pesisir California.</span>
+                        </div>
+                        
+                        <div onclick="playTrack('6dBUzqjtbnIa1TwYbyw5CM', 'Lovers Rock', 'TV Girl')" id="search-target-loversrock" class="flex items-center hover:bg-white hover:bg-opacity-10 py-3 px-4 rounded-md cursor-pointer group">
+                            <span class="w-8 text-gray-400 group-hover:text-white">4</span>
+                            <div class="flex-1">
+                                <p class="text-white font-medium">Lovers Rock</p>
+                                <p class="text-xs text-gray-400 group-hover:text-white">TV Girl</p>
+                            </div>
+                            <span class="w-1/3 text-xs text-gray-400">Tentang keintiman yang lambat dan sinematik.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MAKEUP PAGE -->
+            <section id="page-makeup" class="p-8 hidden">
+                <div class="flex items-end gap-6 mb-8">
+                    <div class="w-52 h-52 shadow-2xl bg-gradient-to-br from-pink-400 to-rose-600 flex items-center justify-center">
+                        <i class="fa-solid fa-palette text-8xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold uppercase">Playlist</p>
+                        <h1 class="text-6xl font-black my-2">My Creative Canvas</h1>
+                        <p class="text-pink-200 italic">"Makeup is not a mask to hide, but a brush to reveal the art within."</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-[#181818] p-4 rounded-lg card-hover" id="search-target-pixy">
+                        <div class="aspect-square bg-gray-700 rounded-md mb-4 overflow-hidden">
+                            <img src="https://i.ibb.co.com/9HFXkFWN/pixy.jpg" alt="Pixy Flatlay" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/200'">
+                        </div>
+                        <h3 class="font-bold text-pink-400">Pixy</h3>
+                        <p class="text-xs text-gray-400 mt-2">Base makeup yang ringan untuk aktivitas sekolah seharian.</p>
+                    </div>
+                    <div class="bg-[#181818] p-4 rounded-lg card-hover" id="search-target-gogotales">
+                        <div class="aspect-square bg-gray-700 rounded-md mb-4 overflow-hidden">
+                            <img src="https://i.ibb.co.com/hJqS1n1G/ggtl.jpg" alt="Eyeshadow Palette" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/200'">
+                        </div>
+                        <h3 class="font-bold text-pink-400">Gogotales</h3>
+                        <p class="text-xs text-gray-400 mt-2">Palet warna yang unik untuk eksplorasi gaya bold maupun soft.</p>
+                    </div>
+                    <div class="bg-[#181818] p-4 rounded-lg card-hover" id="search-target-rose">
+                        <div class="aspect-square bg-gray-700 rounded-md mb-4 overflow-hidden">
+                            <img src="https://i.ibb.co.com/W476DLym/rsld-jpg.jpg" alt="Natural Product" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/200'">
+                        </div>
+                        <h3 class="font-bold text-pink-400">Rose All Day</h3>
+                        <p class="text-xs text-gray-400 mt-2">Definisi cantik natural. Produk lokal kualitas internasional.</p>
+                    </div>
+                    <div class="bg-[#181818] p-4 rounded-lg card-hover" id="search-target-barenbliss">
+                        <div class="aspect-square bg-gray-700 rounded-md mb-4 overflow-hidden">
+                            <img src="https://i.ibb.co.com/D3P5XrG/bnb.jpg" alt="cushion glow" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/200'">
+                        </div>
+                        <h3 class="font-bold text-pink-400">Barenbliss</h3>
+                        <p class="text-xs text-gray-400 mt-2">Sentuhan ala Korea yang memberikan kesegaran instan.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- READING PAGE -->
+            <section id="page-reading" class="p-8 hidden">
+                <div class="flex items-end gap-6 mb-8">
+                    <div class="w-52 h-52 shadow-2xl bg-gradient-to-br from-amber-700 to-amber-950 flex items-center justify-center">
+                        <i class="fa-solid fa-feather-pointed text-8xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold uppercase">Playlist</p>
+                        <h1 class="text-6xl font-black my-2">Bibliofilia</h1>
+                        <p class="text-amber-100 italic">"Membaca adalah cara untuk hidup seribu kali sebelum kita mati."</p>
+                    </div>
+                </div>
+
+                <div class="space-y-8 max-w-4xl">
+                    <div class="bg-white bg-opacity-5 p-8 rounded-xl border-l-4 border-amber-600" id="search-target-dosto">
+                        <h2 class="serif-font text-3xl mb-4">Fyodor Dostoyevsky</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div id="search-target-karamazov">
+                                <h3 class="font-bold text-amber-500 mb-1">The Brothers Karamazov</h3>
+                                <p class="text-sm text-gray-400 italic">Mahakarya filsafat tentang iman dan moralitas.</p>
+                            </div>
+                            <div id="search-target-whitenights">
+                                <h3 class="font-bold text-amber-500 mb-1">White Nights</h3>
+                                <p class="text-sm text-gray-400 italic">Kisah melankolis tentang kesepian dan cinta fana.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white bg-opacity-5 p-8 rounded-xl border-l-4 border-amber-600" id="search-target-alcott">
+                        <h2 class="serif-font text-3xl mb-4">Louisa May Alcott</h2>
+                        <div id="search-target-littlewomen">
+                            <h3 class="font-bold text-amber-500 mb-1">Little Women</h3>
+                            <p class="text-sm text-gray-400 italic">Perjalanan empat saudara perempuan March melewati masa transisi kedewasaan.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white bg-opacity-5 p-8 rounded-xl border-l-4 border-amber-600" id="search-target-bronte">
+                        <h2 class="serif-font text-3xl mb-4" id="search-target-janeeyre">Jane Eyre</h2>
+                        <h3 class="font-bold text-amber-500 mb-1">Charlotte Brontë</h3>
+                        <p class="text-sm text-gray-400 italic">Kisah revolusioner tentang perempuan yatim piatu yang berjuang demi integritas diri.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GAMING PAGE -->
+            <section id="page-gaming" class="p-8 hidden">
+                <div class="flex items-end gap-6 mb-8">
+                    <div class="w-52 h-52 shadow-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center">
+                        <i class="fa-solid fa-ghost text-8xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold uppercase">Playlist</p>
+                        <h1 class="text-6xl font-black my-2">Gaming Journal</h1>
+                        <p class="text-blue-200">"Life is a game, but I prefer the ones with better graphics and complex strategies."</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass p-6 rounded-xl hover:scale-105 transition transform" id="search-target-wuwa">
+                        <h3 class="text-xl font-bold mb-2">Wuthering Waves</h3>
+                        <p class="text-xs text-gray-400 mb-4">Action RPG dunia pasca-apokaliptik.</p>
+                    </div>
+                    <div class="glass p-6 rounded-xl hover:scale-105 transition transform" id="search-target-genshin">
+                        <h3 class="text-xl font-bold mb-2">Genshin Impact</h3>
+                        <p class="text-xs text-gray-400 mb-4">Mahakarya visual tujuh bangsa Teyvat.</p>
+                    </div>
+                    <div class="glass p-6 rounded-xl hover:scale-105 transition transform" id="search-target-hsr">
+                        <h3 class="text-xl font-bold mb-2">Honkai: Star Rail</h3>
+                        <p class="text-xs text-gray-400 mb-4">Petualangan luar angkasa turn-based.</p>
+                    </div>
+                    <div class="glass p-6 rounded-xl hover:scale-105 transition transform" id="search-target-reverse">
+                        <h3 class="text-xl font-bold mb-2">Reverse: 1999</h3>
+                        <p class="text-xs text-gray-400 mb-4">RPG taktis perjalanan waktu abad ke-20.</p>
+                    </div>
+                    <div class="glass p-6 rounded-xl hover:scale-105 transition transform" id="search-target-mlbb">
+                        <h3 class="text-xl font-bold mb-2">Mobile Legends:bang bang</h3>
+                        <p class="text-xs text-gray-400 mb-4">MOBA 5v5 strategi kecepatan tangan.</p>
+                    </div>
+                    <div class="glass p-6 rounded-xl hover:scale-105 transition transform" id="search-target-roblox">
+                        <h3 class="text-xl font-bold mb-2">Roblox</h3>
+                        <p class="text-xs text-gray-400 mb-4">Platform kreativitas tanpa batas.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- PLAYER BAR TELAH DIHAPUS SESUAI PERMINTAAN -->
+
+    <!-- SPOTIFY EMBED MODAL (TETAP DIPERTAHANKAN) -->
+    <div id="embed-container" class="fixed bottom-6 right-6 z-[100] w-80 shadow-2xl rounded-xl overflow-hidden transition-transform transform translate-y-full opacity-0">
+        <div class="bg-[#181818] p-2 flex justify-between items-center border-b border-gray-800">
+            <span class="text-xs font-bold text-[#1DB954]">Now Playing</span>
+            <i onclick="toggleEmbed()" class="fa-solid fa-xmark cursor-pointer hover:text-red-500"></i>
+        </div>
+        <div id="spotify-iframe-box"></div>
+    </div>
+
+    <script>
+        // Data Search
+        const searchableItems = [
+            { name: "Syifa Aqilla Husniyyah", page: "home", targetId: "search-target-syifa", type: "Nama" },
+            { name: "beabadoobee", page: "music", targetId: "search-target-beabadoobee", type: "Artist" },
+            { name: "Chappell Roan", page: "music", targetId: "search-target-chappell", type: "Artist" },
+            { name: "Lana Del Rey", page: "music", targetId: "search-target-lana", type: "Artist" },
+            { name: "TV Girl", page: "music", targetId: "search-target-tvgirl", type: "Artist" },
+            { name: "Coffee", page: "music", targetId: "search-target-coffee", type: "Lagu" },
+            { name: "Good Luck, Babe!", page: "music", targetId: "search-target-goodluck", type: "Lagu" },
+            { name: "West Coast", page: "music", targetId: "search-target-westcoast", type: "Lagu" },
+            { name: "Lovers Rock", page: "music", targetId: "search-target-loversrock", type: "Lagu" },
+            { name: "Pixy", page: "makeup", targetId: "search-target-pixy", type: "Makeup" },
+            { name: "Gogotales", page: "makeup", targetId: "search-target-gogotales", type: "Makeup" },
+            { name: "Rose All Day", page: "makeup", targetId: "search-target-rose", type: "Makeup" },
+            { name: "Barenbliss", page: "makeup", targetId: "search-target-barenbliss", type: "Makeup" },
+            { name: "Fyodor Dostoyevsky", page: "reading", targetId: "search-target-dosto", type: "Penulis" },
+            { name: "The Brothers Karamazov", page: "reading", targetId: "search-target-karamazov", type: "Buku" },
+            { name: "White Nights", page: "reading", targetId: "search-target-whitenights", type: "Buku" },
+            { name: "Louisa May Alcott", page: "reading", targetId: "search-target-alcott", type: "Penulis" },
+            { name: "Little Women", page: "reading", targetId: "search-target-littlewomen", type: "Buku" },
+            { name: "Jane Eyre", page: "reading", targetId: "search-target-janeeyre", type: "Buku" },
+            { name: "Charlotte Brontë", page: "reading", targetId: "search-target-bronte", type: "Penulis" },
+            { name: "Wuthering Waves", page: "gaming", targetId: "search-target-wuwa", type: "Game" },
+            { name: "Genshin Impact", page: "gaming", targetId: "search-target-genshin", type: "Game" },
+            { name: "Honkai: Star Rail", page: "gaming", targetId: "search-target-hsr", type: "Game" },
+            { name: "Reverse: 1999", page: "gaming", targetId: "search-target-reverse", type: "Game" },
+            { name: "Mobile Legends", page: "gaming", targetId: "search-target-mlbb", type: "Game" },
+            { name: "Roblox", page: "gaming", targetId: "search-target-roblox", type: "Game" }
+        ];
+
+        function handleSearch(query) {
+            const container = document.getElementById('search-results-container');
+            if (!query) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            const filtered = searchableItems.filter(item => 
+                item.name.toLowerCase().includes(query.toLowerCase()) ||
+                item.type.toLowerCase().includes(query.toLowerCase())
+            );
+
+            if (filtered.length > 0) {
+                container.innerHTML = filtered.map(item => `
+                    <div onclick="navigateToTarget('${item.page}', '${item.targetId}')" class="search-item p-2 cursor-pointer rounded flex justify-between items-center">
+                        <span class="text-white text-sm">${item.name}</span>
+                        <span class="text-[10px] text-gray-500 uppercase">${item.type}</span>
+                    </div>
+                `).join('');
+                container.classList.remove('hidden');
+            } else {
+                container.innerHTML = `<div class="p-2 text-gray-500 text-xs text-center">Tidak ada hasil</div>`;
+                container.classList.remove('hidden');
+            }
+        }
+
+        function navigateToTarget(pageId, targetId) {
+            document.getElementById('search-results-container').classList.add('hidden');
+            document.getElementById('global-search').value = '';
+            showPage(pageId);
+
+            setTimeout(() => {
+                const element = document.getElementById(targetId);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    element.classList.add('highlight-search');
+                    setTimeout(() => element.classList.remove('highlight-search'), 3000);
+                }
+            }, 300);
+        }
+
+        function showPage(pageId) {
+            const pages = ['home', 'music', 'makeup', 'reading', 'gaming'];
+            pages.forEach(p => {
+                document.getElementById('page-' + p).classList.add('hidden');
+            });
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            document.getElementById('main-content').scrollTop = 0;
+        }
+
+        function playTrack(trackId, title, artist) {
+            const container = document.getElementById('embed-container');
+            const iframeBox = document.getElementById('spotify-iframe-box');
+            // Update UI modal tetap dilakukan meskipun player bar bawah dihapus
+            iframeBox.innerHTML = `
+                <iframe src="https://open.spotify.com/embed/track/${trackId}" 
+                width="100%" height="300" frameborder="0" allowtransparency="true" 
+                allow="encrypted-media"></iframe>
+            `;
+            container.classList.remove('translate-y-full', 'opacity-0');
+        }
+
+        function toggleEmbed() {
+            const container = document.getElementById('embed-container');
+            container.classList.add('translate-y-full', 'opacity-0');
+        }
+
+        document.addEventListener('click', (e) => {
+            const searchContainer = document.getElementById('global-search').parentElement;
+            if (!searchContainer.contains(e.target)) {
+                document.getElementById('search-results-container').classList.add('hidden');
+            }
+        });
+
+        window.onload = () => {
+            showPage('home');
+        };
+    </script>
+</body>
+</html>
